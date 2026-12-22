@@ -16,7 +16,7 @@ First v2 release with a ready-to-run `.swp`. Compiled and run on a real drawing 
 
 A colleague reviewed v1 and rewrote it. This version is based on that rewrite, with a few additions.
 
-**Not yet run in SolidWorks.** The logic passed 22 tests on simulated drawings.
+Released for testing, before it had been run on a real drawing. The logic passed 22 tests on simulated drawings.
 
 ### Added
 

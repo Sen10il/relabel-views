@@ -64,25 +64,26 @@ These are at the top of the code. To change them, use **Tools > Macro > Edit**.
 - **Order depends on layout.** It is based on the top and left edges of each view's outline, so an unusual layout may not come out in the order you expect.
 - **SolidWorks errors are not explained.** You are told which label failed, but not why.
 
-## Work to do
+## Testing
 
-### Testing
+v2.2.0 has been run on a real drawing in SolidWorks 2025, and its logic passed 27 tests on simulated drawings.
 
-Use copies of real drawings, on more than one PC:
+These haven't been confirmed on real drawings yet, so take extra care with them:
 
-- [ ] Multi-sheet drawing, freshly opened, without clicking through the sheets first
-- [ ] Drawing with 40 or more lettered views
-- [ ] Drawing with projected views that have lettered arrows
-- [ ] Drawing with typed "SEE DETAIL X" notes. Check that they are listed and that SolidWorks' own view labels are not
-- [ ] Read-only or not-checked-out drawing
-- [ ] Oldest SolidWorks version in use
+- Drawings with 40 or more lettered views
+- Projected views that have lettered arrows
+- Typed notes such as "SEE DETAIL B" being listed correctly
+- Multi-sheet drawings where some sheets haven't been opened yet
+- Read-only or not-checked-out drawings
+- SolidWorks versions other than 2025
 
-### Later
+If you try one of these, please open an issue to say how it went.
 
-- [ ] Report the actual SolidWorks error when a label fails
-- [ ] Decide whether to skip I, O and Q by default
-- [ ] Check tables, blocks and dimension text for old letters
+## Ideas for later
 
+- Explain why SolidWorks refused a label
+- Skip I, O and Q by default
+- Check tables, blocks and dimension text for old letters
 ## Reporting a problem
 
 Open an issue with the macro version, your SolidWorks version, what you expected and what happened. This repo is public, so don't attach customer or confidential drawings.
