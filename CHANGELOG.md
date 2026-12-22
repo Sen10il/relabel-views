@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.2.0 - 2026-12-22
+
+First v2 release with a ready-to-run `.swp`. Compiled and run on a real drawing in SolidWorks 2025. The logic also passed 27 tests on simulated drawings.
+
+### Added
+
+- Auxiliary views are now relabelled in the same sequence as detail and section views, if their arrow has a letter
+
+### Changed
+
+- Only letters on projected view arrows are kept and skipped. v2.0.0-beta.1 did this for auxiliary views too
+
 ## v2.0.0-beta.1 - 2026-12-22
 
 A colleague reviewed v1 and rewrote it. This version is based on that rewrite, with a few additions.

@@ -1,10 +1,10 @@
 ' ==========================================================================
-'  RelabelViews v2.0.0-beta.1
+'  RelabelViews v2.2.0
 '
 '  Goes through every sheet in order (sheet 1, 2, 3 ...). On each sheet,
-'  detail and section views are ordered top to bottom, and left to right
-'  within a row. They are then labelled A, B, C ... Z, AA, AB ... in that
-'  order, carrying on across sheets.
+'  detail, section and auxiliary views are ordered top to bottom, and left
+'  to right within a row. They are then labelled A, B, C ... Z, AA, AB ...
+'  in that order, carrying on across sheets.
 '
 '  "Same row": views whose top edges are within ROW_TOLERANCE_MM of each
 '  other count as one row, ordered left to right.
@@ -13,8 +13,9 @@
 '  Nothing is saved.
 '
 '  Changes from v1:
-'   - Letters on auxiliary and projected view arrows are left alone, and are
-'     never given to a detail or section view.
+'   - Auxiliary views are relabelled too, if their arrow has a letter.
+'   - Letters on projected view arrows are left alone, and are never given to
+'     another view.
 '   - Long lists are split over several message boxes, so none are cut off.
 '   - Uses no SOLIDWORKS type libraries, so it is not tied to one version.
 '     If Tools > References shows a SOLIDWORKS library as MISSING, untick it.
@@ -32,7 +33,7 @@ Const ROW_TOLERANCE_MM As Double = 30   ' tops within this = same row
 Const SKIP_LETTERS As String = ""       ' e.g. "IOQ" to never use I, O or Q
 ' ===========================================================================
 
-Const TITLE As String = "Relabel views v2"
+Const TITLE As String = "Relabel views v2.2"
 Const PAGE_CHARS As Long = 700          ' MsgBox cuts text at about 1024
 Const NO_LABEL As String = "?"          ' label could not be read
 
@@ -74,7 +75,7 @@ Private Sub RelabelDrawing(ByVal doc As Object)
     ' ---- Collect views in pack order ----
     Dim ordered As New Collection, sheetOf As New Collection
     Dim lines As New Collection         ' text for the preview
-    Dim reserved As String              ' letters in use on view arrows: "|A|C|"
+    Dim reserved As String              ' letters on projected view arrows: "|A|C|"
     Dim views As Variant, vw As Object, ol As Variant
     Dim cnt As Long, i As Long, lbl As String
     Dim vList() As Object, tops() As Double, lefts() As Double
@@ -118,7 +119,7 @@ Private Sub RelabelDrawing(ByVal doc As Object)
     Next s
 
     If ordered.Count = 0 Then
-        ShowBox "No detail or section views found.", vbInformation
+        ShowBox "No lettered detail, section or auxiliary views found.", vbInformation
         Exit Sub
     End If
 
@@ -152,14 +153,14 @@ Private Sub RelabelDrawing(ByVal doc As Object)
     End If
 
     If changes = 0 Then
-        ShowPages "All " & ordered.Count & " detail and section views are already in order.", lines, "", vbInformation
+        ShowPages "All " & ordered.Count & " lettered views are already in order.", lines, "", vbInformation
         Exit Sub
     End If
 
     ' ---- Show the plan and ask ----
     Dim warning As String
     If IsReadOnly(doc) Then warning = "This drawing is READ-ONLY, so you may not be able to save it." & vbCrLf & vbCrLf
-    If Not ShowPages(changes & " of " & ordered.Count & " detail and section labels will change:", lines, _
+    If Not ShowPages(changes & " of " & ordered.Count & " view labels will change:", lines, _
                      warning & "Typed notes such as ""SEE DETAIL B"" will NOT be updated." & vbCrLf & vbCrLf & _
                      "Go ahead?", vbQuestion) Then Exit Sub
 
@@ -358,9 +359,25 @@ Private Function MentionsLabel(ByVal txt As String, ByVal known As String, ByVal
     Next i
 End Function
 
-' Detail views and section views (incl. aligned sections) have letter labels
+' Detail views and section views (incl. aligned sections) have letter labels.
+' Auxiliary views count only if their arrow has a letter.
 Private Function IsLabelledView(ByVal vw As Object) As Boolean
-    IsLabelledView = (vw.Type = VIEW_DETAIL Or vw.Type = VIEW_SECTION)
+    Select Case vw.Type
+        Case VIEW_DETAIL, VIEW_SECTION: IsLabelledView = True
+        Case VIEW_AUXILIARY: IsLabelledView = (ArrowLabel(vw) <> "")
+        Case Else: IsLabelledView = False
+    End Select
+End Function
+
+' The object that holds a view's letter
+Private Function LabelOwner(ByVal vw As Object) As Object
+    On Error Resume Next
+    Set LabelOwner = Nothing
+    Select Case vw.Type
+        Case VIEW_DETAIL: Set LabelOwner = vw.GetDetail
+        Case VIEW_SECTION: Set LabelOwner = vw.GetSection
+        Case VIEW_AUXILIARY: Set LabelOwner = vw.GetProjectionArrow
+    End Select
 End Function
 
 Private Function KindName(ByVal vw As Object) As String
@@ -384,31 +401,25 @@ Private Function GetLabel(ByVal vw As Object) As String
     On Error Resume Next
     Dim owner As Object
     GetLabel = NO_LABEL
-    If vw.Type = VIEW_DETAIL Then
-        Set owner = vw.GetDetail
-    Else
-        Set owner = vw.GetSection
-    End If
-    If Not owner Is Nothing Then GetLabel = owner.GetLabel
+    Set owner = LabelOwner(vw)
+    If Not owner Is Nothing Then GetLabel = Trim(owner.GetLabel)
 End Function
 
 Private Function SetLabel(ByVal vw As Object, ByVal lbl As String) As Boolean
     On Error Resume Next
     Dim owner As Object
     SetLabel = False
-    If vw.Type = VIEW_DETAIL Then
-        Set owner = vw.GetDetail
-        If owner Is Nothing Then Exit Function
-        owner.SetLabel lbl
-    Else
-        Set owner = vw.GetSection
-        If owner Is Nothing Then Exit Function
+    Set owner = LabelOwner(vw)
+    If owner Is Nothing Then Exit Function
+    If vw.Type = VIEW_SECTION Then
         Err.Clear
         owner.SetLabel2 lbl
         If Err.Number <> 0 Then
             Err.Clear
             owner.SetLabel lbl
         End If
+    Else
+        owner.SetLabel lbl
     End If
     SetLabel = (GetLabel(vw) = lbl)
 End Function
