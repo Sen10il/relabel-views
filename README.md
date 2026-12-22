@@ -20,22 +20,16 @@ It never saves the drawing. If you don't like the result, close without saving.
 
 ## How to use it
 
-### Set it up (once)
-
-1. In SolidWorks, go to **Tools > Macro > New** and save the macro as `RelabelViews.swp`. The macro editor opens.
-2. Delete everything in the code window.
-3. Open `RelabelViews.bas` from this repo, copy all of it, and paste it into the code window.
-4. Save, then close the editor.
-
-### Run it
-
-1. Save your drawing, then open a **copy** of it in SolidWorks.
-2. Go to **Tools > Macro > Run** and choose your `RelabelViews.swp`.
-3. Read the planned changes, then choose **Yes** to apply them or **No** to cancel.
-4. Before saving, check:
+1. Download `RelabelViews.swp`.
+2. Save your drawing, then open a **copy** of it in SolidWorks.
+3. Go to **Tools > Macro > Run** and choose `RelabelViews.swp`.
+4. Read the planned changes, then choose **Yes** to apply them or **No** to cancel.
+5. Before saving, check:
    - every sheet has the labels you expect
    - no label starts with `TMP`
    - typed notes that mention a view still point to the right one
+
+If the `.swp` won't open, go to **Tools > Macro > New**, delete everything in the code window, and paste in the contents of `RelabelViews.bas`.
 
 ### Settings
 
@@ -50,9 +44,10 @@ These are at the top of the code. To change them, use **Tools > Macro > Edit**.
 
 | File | Purpose |
 |---|---|
-| `RelabelViews.bas` | The macro code as plain text |
+| `RelabelViews.swp` | The macro to run in SolidWorks |
+| `RelabelViews.bas` | The same code as plain text, for reading and reviewing |
 
-There is no ready-made `.swp` here. SolidWorks stores the full path of the folder it was saved in, which can include names, so please don't commit one.
+SolidWorks stores the full path of the folder a `.swp` was saved in, which can include names. In this copy it has been replaced with a placeholder. If you update the `.swp`, check it for personal details before committing it.
 
 ## Known bugs
 
